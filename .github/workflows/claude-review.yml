@@ -1,4 +1,6 @@
-# Claude-primary, Grok-verified PR review. Copy to .forgejo/workflows/claude-review.yml.
+# Claude-primary, Grok-verified PR review. Copy to .forgejo/workflows/claude-review.yml, or to
+# .github/workflows/ in repos that already keep CI there (Forgejo ignores .github/workflows once
+# .forgejo/workflows exists).
 # Tools live in turtleisaac/review-tools (cloned at run time). Secrets (user level on turtleisaac):
 #   CLAUDE_CODE_OAUTH_TOKEN (required), REVIEW_BOT_TOKEN (required, agent-bot),
 #   GROK_ACCESS_TOKEN (optional, short-lived subscription token from the runner host) or XAI_API_KEY (optional).
@@ -20,12 +22,14 @@ jobs:
   review:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Forgejo-only: skipped if this repo is pushed/mirrored to github.com.
     if: >-
+      !startsWith(github.server_url, 'https://github.com') && (
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
        github.event.pull_request.draft != true) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-       startsWith(github.event.comment.body, '/review'))
+       startsWith(github.event.comment.body, '/review')))
     env:
       SERVER_URL: ${{ github.server_url }}
       REPO: ${{ github.repository }}
