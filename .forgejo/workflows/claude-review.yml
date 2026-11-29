@@ -1,0 +1,91 @@
+# Claude-primary, Grok-verified PR review. Copy to .forgejo/workflows/claude-review.yml.
+# Tools live in turtleisaac/review-tools (cloned at run time). Secrets (user level on turtleisaac):
+#   CLAUDE_CODE_OAUTH_TOKEN (required), REVIEW_BOT_TOKEN (required, agent-bot),
+#   GROK_ACCESS_TOKEN (optional, short-lived subscription token from the runner host) or XAI_API_KEY (optional).
+# Without a Grok credential the Opus findings are posted labeled "unverified".
+name: claude-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  # Bot/ordinary comments get their own group so they never cancel a running review.
+  group: claude-review-${{ github.repository }}-${{ github.event.pull_request.number || (startsWith(github.event.comment.body, '/review') && github.event.issue.number) || github.event.comment.id }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.draft != true) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       startsWith(github.event.comment.body, '/review'))
+    env:
+      SERVER_URL: ${{ github.server_url }}
+      REPO: ${{ github.repository }}
+      REVIEW_WORK: /tmp/review
+      TOOLS: /tmp/review-tools
+    steps:
+      - name: Checkout PR head (no persisted credentials)
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number || github.event.issue.number }}/head
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch review tools
+        env:
+          REVIEW_BOT_TOKEN: ${{ secrets.REVIEW_BOT_TOKEN }}
+        run: |
+          echo "REVIEW_T0=$(date +%s)" >> "$GITHUB_ENV"
+          git -c http.extraHeader="Authorization: token $REVIEW_BOT_TOKEN" clone -q --depth 1 \
+            "$SERVER_URL/turtleisaac/review-tools.git" "$TOOLS"
+          git -C "$TOOLS" log -1 --format='review-tools %h %s'
+
+      - name: Prepare context
+        id: prep
+        env:
+          REVIEW_BOT_TOKEN: ${{ secrets.REVIEW_BOT_TOKEN }}
+        run: python3 "$TOOLS/prepare.py"
+
+      - name: Install Claude Code
+        if: steps.prep.outputs.skip == 'false'
+        run: npm i -g --no-audit --no-fund @anthropic-ai/claude-code@latest >/dev/null && claude --version
+
+      - name: Pass 1 - Claude Opus finder
+        if: steps.prep.outputs.skip == 'false'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          "$TOOLS/claude_run.sh" prompts/pass1.md schema/pass1.json /tmp/review/pass1.json 900 40
+          python3 "$TOOLS/merge.py" prefilter
+
+      - name: Pass 2 - Grok refuter
+        if: steps.prep.outputs.skip == 'false'
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_ACCESS_TOKEN: ${{ secrets.GROK_ACCESS_TOKEN }}
+        run: |
+          (cd "$GITHUB_WORKSPACE" && python3 "$TOOLS/pass2_grok.py")
+          python3 "$TOOLS/merge.py" verify-input
+
+      - name: Opus verification of Grok's new findings
+        if: steps.prep.outputs.skip == 'false'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -s /tmp/review/verify_input.json ] && [ "$(jq length /tmp/review/verify_input.json)" -gt 0 ]; then
+            "$TOOLS/claude_run.sh" prompts/verify.md schema/verify.json /tmp/review/verify.json 300 15
+          else echo "nothing to verify"; fi
+
+      - name: Merge and post (deterministic)
+        if: steps.prep.outputs.skip == 'false'
+        env:
+          REVIEW_BOT_TOKEN: ${{ secrets.REVIEW_BOT_TOKEN }}
+        run: python3 "$TOOLS/merge.py" post
