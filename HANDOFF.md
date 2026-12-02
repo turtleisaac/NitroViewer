@@ -406,8 +406,6 @@ Right now the facade doesn't store that link.
     drawing (pure, tested separately from the component).
 - `.github/workflows/{deploy,release-desktop}.yml` · `scripts/{build-jars,vendor-cheerpj,serve-static,serve-spike}.{sh,py}` · `Makefile`
 - `web/electron/{main,serve}.cjs` — Electron shell; `scripts/vendor-cheerpj.sh` — CheerpJ 4.3 Java 8 runtime; `make build` → `release/` via electron-builder
-- Memory: `~/.claude/projects/…/memory/nitroviewer-cheerpj-spike.md` (condensed quirks, kept current) and
-  `nitroviewer-game-db.md` (the authoritative sprite-NARC layouts from PokEditor-Core).
 
 ---
 
