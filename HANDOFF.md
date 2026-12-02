@@ -489,6 +489,25 @@ load — no guessing.**
   A clicked index that appears in `units` uses the **first unit in the array**. When the NARC also declares `lockstep` or `interleaved`, a listed index uses the explicit unit and an unlisted index uses the stride. `strategy: "explicit"` ignores `order`. `explicitUnitsContaining` lists every unit that includes the index, under any role, in declaration order. `resolveExplicitUnit` returns that unit with every role expanded to refs, and the label when that text can be shown. A bad role, a negative index, an empty list, or any other malformed explicit list rejects that NARC's grouping.
 
   A language file's `grouping.units` array is the whole list (`deepMerge` replaces arrays). Other grouping keys merge, so a language file that only sets `units` keeps the family `strategy` and `order`.
+
+  A row in `units` can be a pattern (`web/src/gamedb/patterns.ts`). `assemble` expands every list after the language merge, and `explicitIssues` expands it before the per-unit checks, so the rest of the viewer only sees plain units. `expandUnits` returns a list it already expanded as it is, so a rendered label such as `{x}` from `{{x}}` is not read as a template a second time.
+
+  ```json
+  { "nscr": 2, "_let": { "base": 176 }, "_units": [
+    { "_for": "bg in range[0, 6), t in range[0, 3)",
+      "ncgr": "3 + bg", "nclr": "base + 3*bg + t",
+      "label": "Background {bg}, {t: [day, evening, night]}" },
+    { "_for": "n in [191, 188, 200]", "ncgr": "n", "ncer": "n - 1", "_labels": ["Fire", "Water", "Grass"] }
+  ] }
+  ```
+
+  - A role value may be a string: an integer expression (`+ - * / %`, parentheses, unary minus; `/` floors and `%` is never negative), `range[a, b)` with `[`/`]` inclusive and `(`/`)` exclusive bounds and an optional `by step`, or a list `[a, b]`. A range or list is several files in one unit. In a JSON array, each string item is expanded and flattened. Numbers stay as written.
+  - Keys the pattern language adds start with `_`: `_for`, `_let`, `_units`, `_labels`. Role keys, `label`, and the top-level `grouping.units` keep their names.
+  - `_for` repeats a row: `name in range[...]` or `name in [list]`, comma-separated, leftmost outermost. A clause sees outer names and the clauses to its left, not the row's own `_let`.
+  - A row with `_units` is a block. Its other fields are defaults for every child, evaluated with the child's names, and a child overrides a default by setting the same key. Blocks nest.
+  - `_let` binds names in key order, once per loop pass: a whole number, an integer expression, or a list of words. A name may not shadow an outer one, be a reserved word (`range in by`), or be a role name.
+  - A `label` string is a template: `{expr}` is the number, `{expr: [day, 'late night']}` picks a word by 0-based index, `{list[expr]}` indexes a `_let` word list, and `{{` / `}}` are literal braces. `_labels` gives one name per unit the row produced, and its length must match. A row has at most one of `label` and `_labels`.
+  - Errors name the unit path, e.g. `unit 4.1 nclr: unknown variable "j" in "172 + j"`. Any error rejects the NARC's grouping and fails `npm run test:gamedb`. A list may expand to at most 4096 units, and a range may hold at most 4096 values.
 - **`model-set`** — intra-NARC, an NSBMD with its NSBTX and animation tracks is an `explicit` unit with those format names. Cross-NARC `sets` and the top-level `models` entry are unbuilt. The model viewer selects the unit's first NSBCA, then the name/nearest heuristic. External NSBTX and the NSBMA / NSBVA / NSBTP tracks are chosen by hand; `resolveExplicitUnit` returns them.
 
 ### Data split across NARCs (cross-NARC units)

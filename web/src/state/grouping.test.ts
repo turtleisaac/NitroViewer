@@ -298,7 +298,7 @@ describe("explicit units", () => {
     ]);
     expect(explicitIssues([{ nclr: -2 }], "explicit")).toEqual(["unit 0 nclr is negative"]);
     expect(explicitIssues([{ ncgr: 1.5 }], "explicit")).toEqual(["unit 0 ncgr is not a whole number"]);
-    expect(explicitIssues([{ ncgr: "1" }], "explicit")).toEqual(["unit 0 ncgr is not a whole number"]);
+    expect(explicitIssues([{ ncgr: "x" }], "explicit")).toEqual(['unit 0 ncgr: unknown variable "x" in "x"']);
     expect(explicitIssues([{ ncer: true }], "explicit")).toEqual(["unit 0 ncer is not a whole number"]);
     expect(explicitIssues([{ nanr: Number.NaN }], "explicit")).toEqual(["unit 0 nanr is not a whole number"]);
     expect(explicitIssues([{ model: 1 }], "explicit")).toEqual(["unit 0 has unknown role model"]);
@@ -306,7 +306,7 @@ describe("explicit units", () => {
     expect(explicitIssues([{ nsbca: [] }], "explicit")).toEqual(["unit 0 nsbca is empty"]);
     expect(explicitIssues([{ nsbca: [1, -2] }], "explicit")).toEqual(["unit 0 nsbca is negative"]);
     expect(explicitIssues([{ nsbtx: [1, 1.5] }], "explicit")).toEqual(["unit 0 nsbtx is not a whole number"]);
-    expect(explicitIssues([{ nscr: ["2"] }], "explicit")).toEqual(["unit 0 nscr is not a whole number"]);
+    expect(explicitIssues([{ nscr: [1, "2 - 3"] }], "explicit")).toEqual(['unit 0 nscr: "2 - 3" is -1']);
   });
 
   it("keeps the files when the label is blank or not text", () => {
@@ -398,6 +398,34 @@ describe("explicit units", () => {
     expect(playbackRateFor("IPKE", "/a/1/0/9", 151)).toBe(30);
     expect(playbackRateFor("IPGE", "/a/1/0/9", 152)).toBe(30);
     expect(playbackRateFor("IPKE", "/a/1/0/9", 150)).toBeNull();
+  });
+
+  it("checks and resolves pattern rows as the units they expand to", () => {
+    const rows = [{ nclr: 9, _units: [{ _for: "n in range[0, 3)", ncgr: "10 + n", label: "Tile {n}" }] }];
+    const source = narcDb({ strategy: "explicit", units: rows });
+
+    expect(explicitIssues(rows, "explicit")).toEqual([]);
+    expect(explicitIssues([{ ncgr: 1 }, { _for: "n in [1]", nclr: "n - 2" }], "explicit")).toEqual([
+      'unit 1 nclr: "n - 2" is -1 when n = 1',
+    ]);
+    expect(explicitIssues([{ _for: "n in [1, 2]", nclr: "n", foo: 1 }], "explicit")).toEqual([
+      "unit 0 has unknown role foo",
+      "unit 1 has unknown role foo",
+    ]);
+    expect(explicitUnitsIn(source, "ZZZE", "/intro")).toEqual([
+      { nclr: 9, ncgr: 10, label: "Tile 0" },
+      { nclr: 9, ncgr: 11, label: "Tile 1" },
+      { nclr: 9, ncgr: 12, label: "Tile 2" },
+    ]);
+    expect(resolveExplicitUnitIn(source, "ZZZE", "/intro", 3, 11)).toEqual({
+      label: "Tile 1",
+      nclr: [{ container: 3, id: 9 }],
+      ncgr: [{ container: 3, id: 11 }],
+    });
+    expect(resolveSpriteUnitIn(source, "ZZZE", "/intro", 3, [], 12)).toEqual({
+      nclr: { container: 3, id: 9 },
+      ncgr: { container: 3, id: 12 },
+    });
   });
 
   it("uses the formats formatOf returns as role keys", () => {

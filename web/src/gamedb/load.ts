@@ -1,6 +1,7 @@
 // Foldered game DB. A family file is the shared wildcard. A language file is the exact-code override.
 
 import { familyModules, languageModules } from "./folders";
+import { expandUnits } from "./patterns";
 
 const FAMILY_PATH = /(?:^|\/)([A-Za-z0-9]{3})\/gamedb\.json$/;
 const LANGUAGE_PATH = /(?:^|\/)([A-Za-z0-9]{3})\/([A-Za-z0-9])\/gamedb\.json$/;
@@ -46,14 +47,59 @@ export function gameBody(file: unknown): Record<string, unknown> | null {
   return body;
 }
 
-/** Wildcard entries from family files, then exact codes from language overrides. */
+/**
+ * Wildcard entries from family files, then exact codes from language overrides. Explicit unit
+ * patterns expand after the merge, so a language list replaces the family list before it expands.
+ */
 export function assemble(families: Record<string, unknown>, languages: Record<string, unknown>): LoadedDb {
   const games: Record<string, unknown> = {};
   const version = addFamilies(games, families);
 
   addLanguages(games, languages);
 
+  // Pattern rows become plain units. The modules themselves are not changed.
+  for (const key of Object.keys(games)) {
+    games[key] = gameWithUnits(games[key]);
+  }
+
   return { version, games };
+}
+
+/** A copy of one game whose explicit unit lists are expanded. */
+function gameWithUnits(game: unknown): unknown {
+  if (!isRecord(game) || !isRecord(game.narcs)) {
+    return game;
+  }
+
+  const narcs: Record<string, unknown> = {};
+
+  for (const [path, narc] of Object.entries(game.narcs)) {
+    narcs[path] = narcWithUnits(narc);
+  }
+
+  return { ...game, narcs };
+}
+
+/** A copy of one NARC entry with its units expanded. A list with a pattern error stays as written. */
+function narcWithUnits(narc: unknown): unknown {
+  if (!isRecord(narc) || !isRecord(narc.grouping)) {
+    return narc;
+  }
+
+  const units = narc.grouping.units;
+
+  if (!Array.isArray(units)) {
+    return narc;
+  }
+
+  // explicitIssues reports the error for the list left in place.
+  const expanded = expandUnits(units);
+
+  if (expanded.issues.length > 0) {
+    return narc;
+  }
+
+  return { ...narc, grouping: { ...narc.grouping, units: expanded.units } };
 }
 
 function addFamilies(games: Record<string, unknown>, families: Record<string, unknown>): number {

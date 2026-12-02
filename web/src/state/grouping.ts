@@ -7,6 +7,7 @@
 import type { ResourceRef } from "../transport";
 import { FORMAT_ROLES, type KnownFormat } from "../util";
 import { loadGameDb, winningKey } from "../gamedb/load";
+import { expandUnits } from "../gamedb/patterns";
 
 /** Per-unit / per-entry render facts that heuristics otherwise have to guess (tile width is the big one). */
 export interface RenderHints {
@@ -199,11 +200,18 @@ export function explicitIssues(units: unknown, strategy?: string): string[] {
     return ["explicit units are not a list"];
   }
 
-  // One unit at a time, in declaration order.
+  // Pattern rows expand first. A pattern error rejects the list.
+  const expanded = expandUnits(units);
+
+  if (expanded.issues.length > 0) {
+    return expanded.issues;
+  }
+
+  // One expanded unit at a time, in order.
   const issues: string[] = [];
 
-  for (let index = 0; index < units.length; index++) {
-    const problems = unitIssues(units[index], index);
+  for (let index = 0; index < expanded.units.length; index++) {
+    const problems = unitIssues(expanded.units[index], index);
 
     for (const problem of problems) {
       issues.push(problem);
@@ -471,7 +479,14 @@ export function explicitUnitsIn(
     return null;
   }
 
-  return grouping.units;
+  return plainUnits(grouping.units);
+}
+
+/** Units with any pattern rows expanded. A plain list comes back with the same units. */
+function plainUnits(units: readonly unknown[]): ExplicitMember[] {
+  const expanded = expandUnits(units);
+
+  return expanded.units as ExplicitMember[];
 }
 
 /** Full explicit unit for `id`, or null when no valid unit lists it. The unit keeps its label. */
@@ -560,6 +575,12 @@ export function resolveSpriteUnitIn(
 
   if (issues.length > 0) {
     return null;
+  }
+
+  // Pattern rows resolve like the plain units they expand to.
+  if (grouping.units !== undefined) {
+    const units = plainUnits(grouping.units);
+    return groupUnit({ ...grouping, units }, entries, id, container);
   }
 
   return groupUnit(grouping, entries, id, container);

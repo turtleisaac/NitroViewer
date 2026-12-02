@@ -9,6 +9,7 @@ import {
   modulesBy,
   winningKey,
 } from "./load";
+import { explicitIssues, explicitUnitsIn } from "../state/grouping";
 
 describe("deepMerge", () => {
   it("replaces scalars and arrays", () => {
@@ -303,6 +304,76 @@ describe("shipped families", () => {
     expect(shipped("apae")).toEqual(shipped("APAJ"));
     expect(shipped("ABCD")).toBeNull();
     expect(shipped("IRDE")).toBeNull();
+  });
+});
+
+describe("assemble with unit patterns", () => {
+  /** A family file whose one NARC lists `units`. */
+  function familyWith(units: unknown[]): Record<string, unknown> {
+    return {
+      version: 1,
+      title: "Wildcard",
+      narcs: { "/a": { role: "sprites", grouping: { strategy: "explicit", units } } },
+    };
+  }
+
+  /** The units `assemble` produced for one game key. */
+  function unitsOf(db: ReturnType<typeof assemble>, key: string): unknown {
+    const game = db.games[key] as { narcs: Record<string, { grouping: { units: unknown } }> };
+
+    return game.narcs["/a"].grouping.units;
+  }
+
+  it("expands pattern rows and leaves the source modules alone", () => {
+    const family = familyWith([{ _for: "n in range[0, 2)", ncgr: "n", nclr: 5 }]);
+    const copy = structuredClone(family);
+    const db = assemble({ ZZZ: family }, {});
+
+    expect(unitsOf(db, "ZZZ*")).toEqual([
+      { ncgr: 0, nclr: 5 },
+      { ncgr: 1, nclr: 5 },
+    ]);
+    expect(family).toEqual(copy);
+  });
+
+  it("expands a language list after it replaces the family list", () => {
+    const family = familyWith([{ ncgr: 1 }]);
+    const language = { narcs: { "/a": { grouping: { units: [{ _for: "n in [7, 8]", ncgr: "n" }] } } } };
+    const db = assemble({ ZZZ: family }, { "ZZZ/E": language });
+
+    expect(unitsOf(db, "ZZZ*")).toEqual([{ ncgr: 1 }]);
+    expect(unitsOf(db, "ZZZE")).toEqual([{ ncgr: 7 }, { ncgr: 8 }]);
+  });
+
+  it("keeps rendered braces as text when the grouping checks see the list", () => {
+    const units = [{ ncgr: 1, label: "{{x}}" }, { _for: "n in [2]", ncgr: "n", _labels: ["{n}"] }];
+    const db = assemble({ ZZZ: familyWith(units) }, {});
+    const source = db as unknown as Parameters<typeof explicitUnitsIn>[0];
+
+    expect(explicitIssues(unitsOf(db, "ZZZ*"), "explicit")).toEqual([]);
+    expect(explicitUnitsIn(source, "ZZZE", "/a")).toEqual([
+      { ncgr: 1, label: "{x}" },
+      { ncgr: 2, label: "{n}" },
+    ]);
+  });
+
+  it("keeps a list with a pattern error as written", () => {
+    const units = [{ ncgr: 1 }, { ncgr: "j" }];
+    const db = assemble({ ZZZ: familyWith(units) }, {});
+
+    expect(unitsOf(db, "ZZZ*")).toEqual(units);
+  });
+
+  it("passes games and NARCs without unit lists through", () => {
+    const family = {
+      version: 1,
+      title: "Wildcard",
+      narcs: { "/a": { role: "x" }, "/b": { grouping: { strategy: "interleaved" } }, "/c": 5 },
+    };
+    const db = assemble({ ZZZ: family, YYY: { version: 1, title: "No narcs" } }, {});
+
+    expect(db.games["ZZZ*"]).toEqual({ title: "Wildcard", narcs: family.narcs });
+    expect(db.games["YYY*"]).toEqual({ title: "No narcs" });
   });
 });
 
