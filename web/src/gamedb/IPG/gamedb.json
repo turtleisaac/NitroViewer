@@ -182,6 +182,196 @@
           { "nclr": 238, "ncgr": 239, "ncer": 240, "nanr": 241 }
         ]
       }
+    },
+    "/a/0/0/7": {
+      "role": "battle-backgrounds",
+      "comment": "Same files as HeartGold a/0/0/7.",
+      "grouping": {
+        "strategy": "explicit",
+        "units": [
+          {
+            "_let": {
+              "times": ["day", "evening", "night"],
+              "backgrounds": [
+                "General", "Ocean", "City", "Forest", "Mountain", "Snow",
+                "Building 1", "Building 2", "Building 3", "Cave 1", "Cave 2", "Cave 3",
+                "Will", "Koga", "Bruno", "Karen", "Lance", "Distortion World",
+                "Battle Tower", "Battle Factory", "Battle Arcade", "Battle Castle", "Battle Hall"
+              ]
+            },
+            "nscr": 2,
+            "_units": [
+              { "_for": "bg in range[0, 6), t in range[0, 3)", "nclr": "176 + 3*bg + t", "ncgr": "3 + bg", "label": "{backgrounds[bg]}, {times[t]}" },
+              { "_for": "bg in range[6, 23)", "nclr": "176 + 3*bg", "ncgr": "3 + bg", "label": "{backgrounds[bg]}" }
+            ]
+          },
+          { "nclr": 246, "ncgr": 28, "nscr": [43, 36, 41, 37, 38, 42, 39], "label": "Touch-screen menu" },
+          { "nclr": 349, "ncgr": 173, "nscr": [174, 36, 41, 37, 38, 42, 39], "label": "Frontier touch-screen menu" }
+        ]
+      }
+    },
+    "/a/0/0/8": {
+      "role": "battle-objects",
+      "comment": "Same files as HeartGold a/0/0/8.",
+      "grouping": {
+        "strategy": "explicit",
+        "units": [
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "7 + t", "ncgr": 135, "ncer": 128, "nanr": 129, "label": "Plain player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "7 + t", "ncgr": 136, "ncer": 131, "nanr": 132, "label": "Plain enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "22 + t", "ncgr": 145, "ncer": 128, "nanr": 129, "label": "Sand player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "22 + t", "ncgr": 146, "ncer": 131, "nanr": 132, "label": "Sand enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "1 + t", "ncgr": 127, "ncer": 128, "nanr": 129, "label": "Grass player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "1 + t", "ncgr": 130, "ncer": 131, "nanr": 132, "label": "Grass enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "31 + t", "ncgr": 151, "ncer": 128, "nanr": 129, "label": "Puddle player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "31 + t", "ncgr": 152, "ncer": 131, "nanr": 132, "label": "Puddle enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "13 + t", "ncgr": 139, "ncer": 128, "nanr": 129, "label": "Mountain player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "13 + t", "ncgr": 140, "ncer": 131, "nanr": 132, "label": "Mountain enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "28 + t", "ncgr": 149, "ncer": 128, "nanr": 129, "label": "Cave player, palette {28 + t}" },
+              { "_for": "t in range[0, 3)", "nclr": "28 + t", "ncgr": 150, "ncer": 131, "nanr": 132, "label": "Cave enemy, palette {28 + t}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "16 + t", "ncgr": 141, "ncer": 128, "nanr": 129, "label": "Snow player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "16 + t", "ncgr": 142, "ncer": 131, "nanr": 132, "label": "Snow enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "4 + t", "ncgr": 133, "ncer": 128, "nanr": 129, "label": "Water player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "4 + t", "ncgr": 134, "ncer": 131, "nanr": 132, "label": "Water enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "10 + t", "ncgr": 137, "ncer": 128, "nanr": 129, "label": "Ice player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "10 + t", "ncgr": 138, "ncer": 131, "nanr": 132, "label": "Ice enemy, {times[t]}" }
+            ]
+          },
+          {
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "19 + t", "ncgr": 143, "ncer": 128, "nanr": 129, "label": "Building player, palette {19 + t}" },
+              { "_for": "t in range[0, 3)", "nclr": "19 + t", "ncgr": 144, "ncer": 131, "nanr": 132, "label": "Building enemy, palette {19 + t}" }
+            ]
+          },
+          {
+            "_let": {"times": ["day", "evening", "night"]},
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "25 + t", "ncgr": 147, "ncer": 128, "nanr": 129, "label": "Great Marsh player, {times[t]}" },
+              { "_for": "t in range[0, 3)", "nclr": "25 + t", "ncgr": 148, "ncer": 131, "nanr": 132, "label": "Great Marsh enemy, {times[t]}" }
+            ]
+          },
+          { "_for": "t in range[0, 3)", "_let": {"times": ["day", "evening", "night"]}, "nclr": "25 + t", "ncgr": 151, "ncer": 128, "nanr": 129, "label": "Unknown player, {times[t]}" },
+          {
+            "_for": "i in range[0, 5)",
+            "_let": {
+              "terrains": [
+                "Will", "Koga", "Bruno", "Karen", "Lance"
+              ]
+            },
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "34 + 3*i + t", "ncgr": "153 + 2*i", "ncer": 128, "nanr": 129, "label": "{terrains[i]} player, palette {34 + 3*i + t}" },
+              { "_for": "t in range[0, 3)", "nclr": "34 + 3*i + t", "ncgr": "154 + 2*i", "ncer": 131, "nanr": 132, "label": "{terrains[i]} enemy, palette {34 + 3*i + t}" }
+            ]
+          },
+          {
+            "_for": "i in range[0, 7)",
+            "_let": {
+              "terrains": [
+                "Distortion World", "Battle Tower", "Battle Factory", "Battle Arcade", "Battle Castle", "Battle Hall",
+                "Giratina"
+              ]
+            },
+            "_units": [
+              { "_for": "t in range[0, 3)", "nclr": "49 + 3*i + t", "ncgr": "163 + 2*i", "ncer": 128, "nanr": 129, "label": "{terrains[i]} player, palette {49 + 3*i + t}" },
+              { "_for": "t in range[0, 3)", "nclr": "49 + 3*i + t", "ncgr": "164 + 2*i", "ncer": 131, "nanr": 132, "label": "{terrains[i]} enemy, palette {49 + 3*i + t}" }
+            ]
+          },
+          {
+            "_for": "n in [191, 188, 200, 194, 203, 197, 185]",
+            "nclr": 71,
+            "ncgr": "n",
+            "ncer": "n - 1",
+            "nanr": "n - 2",
+            "_labels": [
+              "Player singles", "Enemy singles", "Player slot 1", "Enemy slot 1", "Player slot 2", "Enemy slot 2",
+              "Health-box arrows"
+            ]
+          },
+          { "nclr": 81, "ncgr": 253, "ncer": 254, "nanr": 255, "label": "Safari health box" },
+          { "nclr": 110, "ncgr": 340, "ncer": 341, "nanr": 342, "label": "Party gauge" },
+          { "nclr": 80, "ncgr": 250, "ncer": 251, "nanr": 252, "label": "Cursor" },
+          { "nclr": 82, "ncgr": 256, "ncer": 257, "nanr": 258, "label": "Level-up" },
+          {
+            "_for": "n in [234, 225, 227, 235, 229, 237, 231, 228, 238, 236, 226, 241, 233, 222, 223, 230, 221, 224, 240, 219, 220, 232, 239, 244, 246, 245]",
+            "nclr": 74,
+            "ncgr": "n",
+            "ncer": 242,
+            "nanr": 243,
+            "_labels": [
+              "Normal", "Fighting", "Flying", "Poison", "Ground", "Rock",
+              "Bug", "Ghost", "Steel", "Mystery", "Fire", "Water",
+              "Grass", "Electric", "Psychic", "Ice", "Dragon", "Dark",
+              "Cool", "Beauty", "Cute", "Smart", "Tough", "Physical",
+              "Special", "Status"
+            ]
+          }
+        ]
+      },
+      "entries": {
+        "219": { "paletteIndex": 1 },
+        "220": { "paletteIndex": 1 },
+        "221": { "paletteIndex": 2 },
+        "223": { "paletteIndex": 1 },
+        "227": { "paletteIndex": 1 },
+        "228": { "paletteIndex": 1 },
+        "230": { "paletteIndex": 1 },
+        "231": { "paletteIndex": 2 },
+        "232": { "paletteIndex": 2 },
+        "233": { "paletteIndex": 2 },
+        "235": { "paletteIndex": 1 },
+        "236": { "paletteIndex": 2 },
+        "241": { "paletteIndex": 1 },
+        "246": { "paletteIndex": 1 }
+      }
+    },
+    "/a/0/2/9": {
+      "role": "move-particles",
+      "comment": "486 SPA files. pokeheartgold NARC_a_0_2_9."
+    },
+    "/a/0/9/5": {
+      "role": "ball-particles",
+      "comment": "133 SPA files. pokeheartgold NARC_a_0_9_5."
     }
   }
 }
