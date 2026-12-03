@@ -587,26 +587,16 @@ function AppMain(props: {
           </div>
         ) : romHandle == null ? (
           <div className="empty">
-            <div className="empty-card">
-              <div className="empty-logo">◆</div>
-              <h1>NitroViewer</h1>
-              <p>
-                A replacement for Tinke. Open a Nintendo DS ROM file, or an unpacked ROM
-                folder (Nds4j/PokEditor with header.bin, or a ds-rom extract with config.yaml).
-              </p>
-              <div className="empty-actions">
-                <div className="open-wrap open-wrap--center" ref={emptyOpenRef}>
-                  <button
-                    className="btn btn--lg btn--primary"
-                    disabled={!booted}
-                    title="Open a .nds ROM or an unpacked ROM folder"
-                    onClick={() => void onOpenClick("empty")}
-                  >
-                    {booted ? "Open ROM…" : status}
-                  </button>
-                  {openMenu === "empty" && openMenuItems()}
-                </div>
-              </div>
+            <div className="open-wrap open-wrap--center" ref={emptyOpenRef}>
+              <button
+                className="btn btn--lg btn--primary"
+                disabled={!booted}
+                title="Open a .nds ROM or an unpacked ROM folder"
+                onClick={() => void onOpenClick("empty")}
+              >
+                {booted ? "Open ROM…" : status}
+              </button>
+              {openMenu === "empty" && openMenuItems()}
             </div>
           </div>
         ) : (

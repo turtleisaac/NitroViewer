@@ -89,15 +89,7 @@ button, input, select, textarea { font-family: inherit; }
 .tree-resizer:hover::after, .tree-resizer.dragging::after { background: var(--accent); }
 
 .empty { display: grid; place-items: center; height: 100%; padding: 32px; }
-.empty-card {
-  max-width: 480px; text-align: center; background: var(--bg-1);
-  border: 1px solid var(--line); border-radius: 16px; padding: 32px;
-}
-.empty-logo { color: var(--accent); font-size: 32px; line-height: 1; margin: 0 0 16px; }
-.empty-card h1 { margin: 0 0 12px; font-size: 28px; font-weight: 500; letter-spacing: 0; line-height: 1.15; }
-.empty-card p { color: var(--text-dim); line-height: 1.5; margin: 0 0 24px; }
-.empty-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.empty-actions .btn--lg { min-width: 240px; }
+.empty .btn--lg { min-width: 240px; }
 
 .open-wrap { position: relative; }
 .open-wrap--center { display: flex; justify-content: center; }
@@ -615,8 +607,6 @@ button, input, select, textarea { font-family: inherit; }
   .topbar-actions { gap: 8px; }
   .ctrl select { min-width: 96px; }
   .ctrl input[type="number"] { width: 72px; }
-  .empty-card { padding: 24px; }
-  .empty-card h1 { font-size: 24px; }
   .swatches { grid-template-columns: repeat(16, 1fr); }
   .sv-square { width: 140px; height: 140px; flex-basis: 140px; }
   .color-picker { max-width: 100%; }

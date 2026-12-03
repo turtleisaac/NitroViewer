@@ -48,6 +48,9 @@ describe("App", () => {
     });
     mount();
     expect(host?.textContent).toContain("Open ROM…");
+    expect(host?.textContent).not.toContain("A replacement for Tinke");
+    expect(host?.querySelector(".empty h1")).toBeNull();
+    expect(host?.querySelector(".empty-logo")).toBeNull();
 
     const open = host?.querySelector(".btn--primary") as HTMLButtonElement;
     await act(async () => {
